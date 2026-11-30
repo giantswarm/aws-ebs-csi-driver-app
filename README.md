@@ -11,7 +11,7 @@ Here we define the `aws-ebs-csi-driver-bundle` and `aws-ebs-csi-driver` charts w
 |------|---------------|--------------|
 | **BUNDLE-ONLY** | Management cluster only | Never forwarded to workload chart. Examples: `clusterID`, `ociRepositoryUrl`, `helmRelease` |
 | **UPSTREAM** | Workload cluster, under `upstream:` key | Routed to the unmodified upstream subchart. Controls the actual EBS CSI driver: images, controller/node settings, service accounts, storage classes, etc. |
-| **EXTRAS** | Workload cluster, at top level (not under `upstream:`) | Consumed by GS extras templates: `networkPolicy`, `verticalPodAutoscaler`, `global.podSecurityStandards`, etc. |
+| **EXTRAS** | Workload cluster, at top level (not under `upstream:`) | Consumed by GS extras templates: `networkPolicy`, `ciliumNetworkPolicy`, `verticalPodAutoscaler`, `global.podSecurityStandards`, etc. |
 
 ## Architecture
 
@@ -52,7 +52,7 @@ Management Cluster                          Workload Cluster
    - Prepends `global.image.registry` as `image.containerRegistry` for the upstream chart's image resolution.
    - Maps proxy settings from GS format to upstream format (`proxy.http_proxy` / `proxy.no_proxy`).
    - Routes upstream values under the `upstream:` key.
-   - Routes extras (`verticalPodAutoscaler`, `networkPolicy`, `global`) at the top level.
+   - Routes extras (`verticalPodAutoscaler`, `networkPolicy`, `ciliumNetworkPolicy`, `global`) at the top level.
    - Excludes bundle-only keys (`clusterID`, `ociRepositoryUrl`, `helmRelease`, etc.).
 3. The resulting values are stored in a ConfigMap on the management cluster.
 4. Flux `HelmRelease` pulls the workload chart from the `OCIRepository` and applies values from the ConfigMap.
