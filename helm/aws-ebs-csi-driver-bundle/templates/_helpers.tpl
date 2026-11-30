@@ -167,6 +167,7 @@ Transform flat bundle values into the nested workload chart structure.
 The workload chart expects:
   - upstream: {} — values for the upstream subchart dependency
   - networkPolicy: {} — extras
+  - ciliumNetworkPolicy: {} — extras, only when set
   - verticalPodAutoscaler: {} — extras
   - global: {} — extras
 
@@ -180,7 +181,7 @@ Any other key in .Values passes through to upstream automatically.
 {{/* Keys that belong to the bundle chart itself (never forwarded) */}}
 {{- $bundleOnlyKeys := list "clusterID" "clusterName" "ociRepositoryUrl" "helmRelease" -}}
 {{/* Keys forwarded as workload extras (not under upstream:) */}}
-{{- $extrasKeys := list "networkPolicy" "verticalPodAutoscaler" "global" "kyvernoPolicyExceptions" -}}
+{{- $extrasKeys := list "networkPolicy" "ciliumNetworkPolicy" "verticalPodAutoscaler" "global" "kyvernoPolicyExceptions" -}}
 {{/* Keys with special handling */}}
 {{- $specialKeys := list "image" "sidecars" "controller" "node" "storageClasses" "extraVolumeTags" "proxy" -}}
 {{- $reservedKeys := concat $bundleOnlyKeys $extrasKeys $specialKeys -}}
@@ -239,6 +240,9 @@ Any other key in .Values passes through to upstream automatically.
 {{- $workloadValues := dict "upstream" $upstreamValues -}}
 {{- $_ := set $workloadValues "kyvernoPolicyExceptions" .Values.kyvernoPolicyExceptions -}}
 {{- $_ := set $workloadValues "networkPolicy" .Values.networkPolicy -}}
+{{- with .Values.ciliumNetworkPolicy -}}
+{{- $_ := set $workloadValues "ciliumNetworkPolicy" . -}}
+{{- end -}}
 {{- $_ := set $workloadValues "verticalPodAutoscaler" .Values.verticalPodAutoscaler -}}
 {{- $_ := set $workloadValues "global" .Values.global -}}
 

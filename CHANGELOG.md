@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `kyvernoPolicyExceptions.enabled` to turn off both PolicyExceptions.
 - Forward `kyvernoPolicyExceptions` from the bundle to the workload chart, so `enabled` and `legacy.enabled` can be set on the bundle.
 
+### Changed
+
+- Narrow the controller, node and snapshot controller network policies to the flows each component needs, as CiliumNetworkPolicies with a NetworkPolicy fallback.
+
 ## [4.4.0] - 2026-11-20
 
 ### Added

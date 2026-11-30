@@ -14,6 +14,78 @@
             "type": "object",
             "additionalProperties": true
         },
+        "ciliumNetworkPolicy": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Render CiliumNetworkPolicies. When false, plain NetworkPolicies are rendered instead."
+                },
+                "controller": {
+                    "type": "object",
+                    "properties": {
+                        "egress": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            },
+                            "description": "Replaces the default CiliumNetworkPolicy rules when set."
+                        },
+                        "ingress": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            },
+                            "description": "Replaces the default CiliumNetworkPolicy rules when set."
+                        }
+                    }
+                },
+                "node": {
+                    "type": "object",
+                    "properties": {
+                        "egress": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            },
+                            "description": "Replaces the default CiliumNetworkPolicy rules when set."
+                        },
+                        "ingress": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            },
+                            "description": "Replaces the default CiliumNetworkPolicy rules when set."
+                        }
+                    }
+                },
+                "snapshotController": {
+                    "type": "object",
+                    "properties": {
+                        "egress": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            },
+                            "description": "Replaces the default CiliumNetworkPolicy rules when set."
+                        },
+                        "ingress": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            },
+                            "description": "Replaces the default CiliumNetworkPolicy rules when set."
+                        }
+                    }
+                }
+            }
+        },
         "verticalPodAutoscaler": {
             "type": "object",
             "additionalProperties": true
