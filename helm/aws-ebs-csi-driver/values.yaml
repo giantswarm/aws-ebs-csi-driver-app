@@ -4,6 +4,18 @@ clusterID: ""
 networkPolicy:
   enabled: true
 
+ciliumNetworkPolicy:
+  enabled: true
+  controller:
+    egress: []
+    ingress: []
+  node:
+    egress: []
+    ingress: []
+  snapshotController:
+    egress: []
+    ingress: []
+
 verticalPodAutoscaler:
   enabled: true
   controller:

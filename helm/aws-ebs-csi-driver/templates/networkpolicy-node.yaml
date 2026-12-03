@@ -1,4 +1,51 @@
-{{- if .Values.networkPolicy.enabled }}
+{{- if and .Values.networkPolicy.enabled .Values.upstream.node.enableLinux -}}
+{{- $metricsPorts := ternary (list 3302) list .Values.upstream.node.enableMetrics -}}
+{{- $proxyPorts := include "aws-ebs-csi-driver.networkPolicy.proxyPorts" . | fromYamlArray -}}
+{{- $imds := include "aws-ebs-csi-driver.networkPolicy.nodeUsesIMDS" . -}}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ebs-csi-node
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aws-ebs-csi-driver.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app: ebs-csi-node
+  egress:
+  {{- with .Values.ciliumNetworkPolicy.node.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    # Reads its Node and VolumeAttachments, and removes the agent-not-ready taint.
+    - toEntities:
+        - kube-apiserver
+    {{- if $imds }}
+    # Instance metadata (instance ID, zone, attachment limits).
+    - toCIDR:
+        - 169.254.169.254/32
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    {{- end }}
+    {{- include "aws-ebs-csi-driver.networkPolicy.cnpProxyEgress" . | nindent 4 }}
+    {{- if include "aws-ebs-csi-driver.networkPolicy.needsDNS" . }}
+    {{- include "aws-ebs-csi-driver.networkPolicy.cnpDNSEgress" . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+  ingress:
+  {{- with .Values.ciliumNetworkPolicy.node.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    {{- if $metricsPorts }}
+    {{- include "aws-ebs-csi-driver.networkPolicy.cnpAlloyIngress" (dict "ports" $metricsPorts) | nindent 4 }}
+    {{- else }}
+    - {}
+    {{- end }}
+  {{- end }}
+{{- else }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -11,7 +58,32 @@ spec:
     matchLabels:
       app: ebs-csi-node
   policyTypes:
+  - Ingress
   - Egress
+  {{- with $metricsPorts }}
+  ingress:
+  {{- include "aws-ebs-csi-driver.networkPolicy.npAlloyIngress" (dict "ports" .) | nindent 2 }}
+  {{- end }}
   egress:
-  - {}
+  - ports:
+    - port: 443
+      protocol: TCP
+    - port: 6443
+      protocol: TCP
+    {{- range $proxyPorts }}
+    - port: {{ . }}
+      protocol: TCP
+    {{- end }}
+  {{- if $imds }}
+  - to:
+    - ipBlock:
+        cidr: 169.254.169.254/32
+    ports:
+    - port: 80
+      protocol: TCP
+  {{- end }}
+  {{- if include "aws-ebs-csi-driver.networkPolicy.needsDNS" . }}
+  {{- include "aws-ebs-csi-driver.networkPolicy.npDNSEgress" . | nindent 2 }}
+  {{- end }}
+{{- end }}
 {{- end }}
