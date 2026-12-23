@@ -1,0 +1,56 @@
+{{- if .Values.networkPolicy.enabled -}}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: snapshot-controller
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aws-ebs-csi-driver.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: snapshot-controller
+  egress:
+  {{- with .Values.ciliumNetworkPolicy.snapshotController.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    # Watches VolumeSnapshots and their contents.
+    - toEntities:
+        - kube-apiserver
+    {{- if include "aws-ebs-csi-driver.networkPolicy.needsDNS" . }}
+    {{- include "aws-ebs-csi-driver.networkPolicy.cnpDNSEgress" . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+  ingress:
+  {{- with .Values.ciliumNetworkPolicy.snapshotController.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    - {}
+  {{- end }}
+{{- else }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: snapshot-controller
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aws-ebs-csi-driver.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: snapshot-controller
+  policyTypes:
+  - Ingress
+  - Egress
+  egress:
+  - ports:
+    - port: 443
+      protocol: TCP
+    - port: 6443
+      protocol: TCP
+  {{- if include "aws-ebs-csi-driver.networkPolicy.needsDNS" . }}
+  {{- include "aws-ebs-csi-driver.networkPolicy.npDNSEgress" . | nindent 2 }}
+  {{- end }}
+{{- end }}
+{{- end }}
